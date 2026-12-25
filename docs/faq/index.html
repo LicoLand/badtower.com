@@ -78,10 +78,10 @@
           <p>The name states the posture: treat the Station as untrusted infrastructure. It carries opaque bytes, and a Station Signal never proves identity, receipt, or effect.</p>
 
           <h2 id="need-cordinary">Do I need Cordinary to use a Station?</h2>
-          <p>No. The Native Station Contract — Reserve, Submit, Claim, Settle, health, capacity, graceful shutdown — is directly usable with no protocol plugin. Cordinary (formerly LicoArc) compatibility is provided only through an optional external plugin, never inside Station Core.</p>
+          <p>No. The Native Station Contract — Reserve, Submit, Claim, Settle, health, capacity, graceful shutdown — is directly usable with no protocol plugin. Cordinary compatibility is provided only through an optional external plugin, never inside Station Core.</p>
 
           <h2 id="badtower-vs-js">What is the difference between BadTower and BadTower.js?</h2>
-          <p>Two repositories, two implementations of the Station idea. The Go repository builds a single-node native Station service backed by Pebble with an external extension boundary and a separate <code>badtower-licoarc-mailbox</code> process — currently pre-release candidate source. BadTower.js is a permanent-mailbox relay on Cloudflare Workers — one Worker plus one SQLite Durable Object per mailbox — currently in pre-1.0 preview.</p>
+          <p>Two repositories, two implementations of the Station idea. The Go repository builds a single-node native Station service backed by Pebble with an external extension boundary and a separate <code>badtower-cordinary-mailbox</code> process — currently pre-release candidate source. BadTower.js is a permanent-mailbox relay on Cloudflare Workers — one Worker plus one SQLite Durable Object per mailbox — currently in pre-1.0 preview.</p>
 
           <h2 id="undelivered">What happens to undelivered units?</h2>
           <p>In both current mailbox implementations, undelivered packets have no TTL or lease: a stored packet remains until the recipient settles it or the operator revokes the mailbox.</p>
@@ -93,7 +93,7 @@
           <p>No. A Station Signal never proves peer identity, authenticity, integrity, freshness, replay rejection, user approval, endpoint receipt, task completion, tool effect, or business acknowledgement. Signals can guide service-local retry or operation; endpoints verify everything that matters in their own protocol.</p>
 
           <h2 id="how-talk">How do clients talk to a Station?</h2>
-          <p>Both implementations serve the native HTTP mailbox contract at <code>/v1/native/*</code> (fixed binary bodies under offline-minted <code>btm1</code> credentials) alongside an optional <code>licoarc.mailbox.v1</code> WebSocket compatibility listener. The Go Station runs over TCP+TLS or a Unix socket; BadTower.js runs on Cloudflare Workers or local workerd.</p>
+          <p>Both implementations serve the native HTTP mailbox contract at <code>/v1/native/*</code> (fixed binary bodies under offline-minted <code>btm1</code> credentials) alongside an optional <code>cordinary.mailbox.v1</code> WebSocket compatibility listener. The Go Station runs over TCP+TLS or a Unix socket; BadTower.js runs on Cloudflare Workers or local workerd.</p>
 
           <h2 id="licence">What licence covers the source?</h2>
           <p>Both repositories are AGPL-3.0-or-later.</p>
