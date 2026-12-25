@@ -84,14 +84,14 @@
           <tr><td>Signed standard node package</td><td>implemented in source</td></tr>
           <tr><td>Integrated HTTP relay path</td><td>removed</td></tr>
           <tr><td>External Extension Contract</td><td>candidate, not production-admitted</td></tr>
-          <tr><td>Cordinary (<code>licoarc.mailbox.v1</code>) mailbox plugin</td><td>candidate, not production-admitted</td></tr>
+          <tr><td>Cordinary (<code>cordinary.mailbox.v1</code>) mailbox plugin</td><td>candidate, not production-admitted</td></tr>
           <tr><td>Endpoint-product adapter</td><td>rejected</td></tr>
           <tr><td>Cross-protocol translation</td><td>rejected</td></tr>
           </tbody>
           </table></div>
 
           <h2 id="verification">Verification</h2>
-          <p>The Go conformance suite runs 16 native HTTP contract cases against the mailbox service, alongside race, vet, build, architecture import-firewall, extension-contract, signed node-package, and <code>licoarc.mailbox.v1</code> plugin tests. These checks verify functional behavior and do not establish capacity, load, or soak claims.</p>
+          <p>The Go conformance suite runs 16 native HTTP contract cases against the mailbox service, alongside race, vet, build, architecture import-firewall, extension-contract, signed node-package, and <code>cordinary.mailbox.v1</code> plugin tests. These checks verify functional behavior and do not establish capacity, load, or soak claims.</p>
 
           <h2 id="release">Release (Go Station)</h2>
           <div class="table-wrap"><table>
@@ -109,7 +109,7 @@
           <p>The mailbox native contract over HTTP (<code>/v1/native/*</code>) is implemented in source as a candidate only: it has no current publication, compatibility, or hosted support claim. The removed integrated HTTP relay path is unsupported, and no support is claimed for the Station, the External Extension Contract, or the mailbox plugin.</p>
 
           <h2 id="badtower-js">BadTower.js</h2>
-          <p>BadTower.js is in <strong>pre-1.0 preview</strong>. The native contract and the <code>licoarc.mailbox.v1</code> wire grammar are documented in its API reference; conformance runs through <code>npm run check</code> and the test suite covering mailbox, composition, native, station, and boundary tests. The core is verifiable without the plugin through a core-only synthetic station harness.</p>
+          <p>BadTower.js is in <strong>pre-1.0 preview</strong>. The native contract and the <code>cordinary.mailbox.v1</code> wire grammar are documented in its API reference; conformance runs through <code>npm run check</code> and the test suite covering mailbox, composition, native, station, and boundary tests. The core is verifiable without the plugin through a core-only synthetic station harness.</p>
 
           <aside class="note">Implementation in source does not establish verification, release, support, or operation.</aside>
         </article>

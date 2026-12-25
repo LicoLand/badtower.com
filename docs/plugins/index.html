@@ -71,8 +71,8 @@
           </ul>
 
           <h2 id="cordinary">The Cordinary plugin, in both repositories</h2>
-          <p>In the Go repository, the separately built <code>badtower-licoarc-mailbox</code> process serves Cordinary's (formerly LicoArc) <code>licoarc.mailbox.v1</code> WebSocket contract: it verifies <code>btm1</code> upgrade credentials, exchanges closed deterministic-CBOR frames (challenge/hello/ready, send/result, deliver/ack/drained) with Ed25519 hello binding, and forwards the caller's own credential to the native HTTP mailbox contract.</p>
-          <p>In BadTower.js, the <code>licoarc.mailbox.v1</code> WebSocket listener is a replaceable compatibility plugin: it owns its route, subprotocol check, canonical CBOR frame codec, Ed25519 device-key handshake, and close codes, and drives the core store API without reaching beneath it.</p>
+          <p>In the Go repository, the separately built <code>badtower-cordinary-mailbox</code> process serves Cordinary's <code>cordinary.mailbox.v1</code> WebSocket contract: it verifies <code>btm1</code> upgrade credentials, exchanges closed deterministic-CBOR frames (challenge/hello/ready, send/result, deliver/ack/drained) with Ed25519 hello binding, and forwards the caller's own credential to the native HTTP mailbox contract.</p>
+          <p>In BadTower.js, the <code>cordinary.mailbox.v1</code> WebSocket listener is a replaceable compatibility plugin: it owns its route, subprotocol check, canonical CBOR frame codec, Ed25519 device-key handshake, and close codes, and drives the core store API without reaching beneath it.</p>
           <p>BadTower alone owns any Cordinary adaptation it ships. Cordinary develops and verifies its Protocol Layer independently and owes BadTower no adapter, fixture, test, package, release, support, runner, or receipt.</p>
           <aside class="note">Both Cordinary mailbox adapters are candidate source implementations and are not claimed as production-admitted or hosted services.</aside>
 
