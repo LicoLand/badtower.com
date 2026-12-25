@@ -54,7 +54,6 @@
       <nav class="doc-nav" aria-label="On this page">
           <a href="#what-a-station-is">What a Station is</a>
           <a href="#core-ownership">Station Core owns the station, not the meaning</a>
-          <a href="#instance-before-cluster">Instance first, Cluster later</a>
           <a href="#deliberately-not">What a Station deliberately is not</a>
       </nav>
       <div>
@@ -63,38 +62,32 @@
           <p class="lede">BadTower is LicoLand's Service Layer: one pure, protocol-neutral communication Station. Its native communication capability is the product.</p>
 
           <h2 id="what-a-station-is">What a Station is</h2>
-          <p>A Station is one logical, independently operated BadTower Service Layer boundary. It is realized by one Station Instance or, after separate implementation and verification, by one Station Cluster. Clients and endpoints use it to move opaque Transport Units between opaque Station Addresses, under a small versioned contract.</p>
+          <p>A Station is one logical, independently operated BadTower Service Layer boundary realized by a single-node Station Instance. Clients and endpoints use it to move opaque Transport Units between opaque mailboxes under a small versioned contract.</p>
           <dl>
           <dt>Service Layer</dt><dd>The organizational layer owned by BadTower. It provides native, bounded communication-station behavior and infrastructure; external protocol meaning and endpoint trust remain outside it.</dd>
-          <dt>Station Core</dt><dd>The single BadTower runtime that directly implements the Native Station Contract, durable opaque transport, scheduling, pressure control, health, packaging, and one-member or multi-member Station behavior.</dd>
+          <dt>Station Core</dt><dd>The single BadTower runtime that directly implements the Native Station Contract, durable opaque transport, admission, capacity bounds, health, packaging, and single-node operation.</dd>
           <dt>Native Station Contract</dt><dd>The versioned, protocol-neutral service contract for Reserve, Submit, Claim, Settle, health, capacity, and graceful shutdown. It is directly usable without a protocol plugin.</dd>
-          <dt>Station Instance</dt><dd>One independently startable, durable, recoverable, packaged, observable, and performant Station Core node, with no cluster coordinator and no required plugin.</dd>
-          <dt>Station Cluster</dt><dd>The deferred multi-node deployment of one logical Station: multiple replaceable Core members adding membership, placement, replication, consistency, fencing, failover, repair, rebalance, horizontal change, and disaster recovery.</dd>
-          <dt>Station Namespace</dt><dd>A bounded native caller scope for authorization, resource accounting, state, and observation. It carries no protocol identity or semantics.</dd>
-          <dt>Station Address</dt><dd>An opaque, bounded-lifetime destination token inside one Station Namespace — not an endpoint identity, agent address, or proof of ownership.</dd>
-          <dt>Transport Unit</dt><dd>Opaque bytes plus fixed native metadata for unit identity, destination, expiry, size, idempotency, and bounded carriage. The Core does not interpret the bytes.</dd>
-          <dt>Delivery Claim</dt><dd>A time- and count-bounded claim over eligible Transport Units, bound to a monotonic ownership epoch.</dd>
-          <dt>Settlement Record</dt><dd>The result of an idempotent native instruction to complete or release currently claimed Transport Units.</dd>
-          <dt>Station Signal</dt><dd>Any reservation result, admission result, claim, time, capacity state, settlement, health, or delivery statement produced by a Station. Its trust meaning belongs to the caller's own protocol and endpoint model.</dd>
-          <dt>Capacity Profile</dt><dd>A closed set of workload assumptions, hard limits, durability rules, failure model, latency, throughput, fairness, memory, storage, and recovery targets for one deployment shape.</dd>
+          <dt>Station Instance</dt><dd>One independently startable, durable, recoverable, and packaged Station Core node with no required protocol plugin.</dd>
+          <dt>Mailbox</dt><dd>A destination identified by a 16-byte opaque identifier bound to one opaque subject on first Reserve, and permanently cleared on revocation.</dd>
+          <dt>Transport Unit</dt><dd>An opaque packet routed by a handle. The Station assigns a monotonic sequence number and stores the packet until settlement or revocation; Core does not interpret the bytes.</dd>
+          <dt>Delivery Claim</dt><dd>A bounded read of unsettled packets in sequence order, excluding caller-specified in-flight sequences.</dd>
+          <dt>Settlement</dt><dd>An idempotent native instruction to delete stored packets by sequence number.</dd>
+          <dt>Station Signal</dt><dd>Any reservation result, admission result, claim, capacity state, settlement, health, or delivery statement produced by a Station. Its trust meaning belongs to the caller's own protocol and endpoint model.</dd>
           <dt>Protocol Compatibility Plugin</dt><dd>An optional external process that implements one exact external protocol contract and maps it to the Native Station Contract. Absent by default.</dd>
           </dl>
 
           <h2 id="core-ownership">Station Core owns the station, not the meaning</h2>
-          <p>The Station Core owns its process lifecycle, configuration, liveness, readiness, graceful shutdown, and deterministic package; the Native Station Contract and direct native client behavior; the native entities listed above; bounded admission, authorization scope, storage, scheduling, fairness, idempotency, deduplication, expiry, retry, cleanup, and backpressure; hard ceilings for requests, bytes, connections, queues, workers, retained state, claims, retries, maintenance, and observation; privacy-minimal metrics and failure classes; and one-member durability, backup, restore, upgrade, rollback, and recovery. After standalone completion it also owns same-Station membership, replication, consistency, fencing, failover, repair, rebalance, and disaster recovery.</p>
+          <p>The Station Core owns its process lifecycle, strict configuration, liveness, readiness, graceful shutdown, and deterministic package; the Native Station Contract and direct native client behavior; opaque mailbox identifiers, subject bindings, handles, stored packets, sequence numbers, and revocation tombstones; per-mailbox capacity, packet size, and claim limits; and single-node durability and service-local failure reporting.</p>
           <p>The Core's public and persistent schemas contain no agent, task, tool, resource, prompt, session, federation, external wire, protocol lifecycle, endpoint identity, or product-specific field.</p>
-
-          <h2 id="instance-before-cluster">Instance first, Cluster later</h2>
-          <p>Delivery order is mandatory: complete the Station Core, then complete and verify one standalone Station Instance, then extend the same native contract into a Station Cluster. Only after native single-node and clustered excellence does an external extension contract arrive, and only then explicitly selected Protocol Compatibility Plugins. Later stages cannot repair or redefine unfinished native behavior.</p>
 
           <h2 id="deliberately-not">What a Station deliberately is not</h2>
           <ul>
           <li>Not an endpoint trust layer or external protocol authority.</li>
-          <li>Not a container for LicoArc, A2A, ACP, or MCP — those are optional external plugin plans, never Core features.</li>
-          <li>Not a federation, agent network, or multi-station fleet; Cluster membership never defines external protocol topology.</li>
+          <li>Not a container for external protocols such as Cordinary — compatibility listeners stay outside Core as optional external processes.</li>
+          <li>Not a federation, agent network, or multi-station fleet.</li>
           <li>Not an owner of endpoint keys, encryption, plaintext, identity proof, approval, replay decisions, or final endpoint evidence.</li>
           </ul>
-          <aside class="note">The current Go source implements a native Station Instance candidate and a partial Cluster consensus foundation; the Native Excellence Gate is not accepted. See <a href="/status/">Where BadTower stands</a>.</aside>
+          <aside class="note">Both repositories provide single-node Station implementations in source with no hosted-service claim. See <a href="/status/">Where BadTower stands</a>.</aside>
         </article>
         <nav class="pager" aria-label="More documentation">
           <a href="/contract/"><span>Next</span><strong>Contract</strong></a>
@@ -106,8 +99,8 @@
       <div class="foot-inner">
         <a class="foot-home" href="https://lico.land/"><svg class="foot-star" aria-hidden="true"><use href="#star"/></svg>LicoLand</a>
         <nav class="foot-links" aria-label="LicoLand projects">
-          <a href="https://licoup.com/">LicoUp</a>
-          <a href="https://licoarc.com/">LicoArc</a>
+          <a href="https://lico.chat/">Lico</a>
+          <a href="https://cordinary.org/">Cordinary</a>
           <a href="/faq/">FAQ</a>
           <a href="/status/">Status</a>
         </nav>
