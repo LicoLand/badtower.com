@@ -76,10 +76,10 @@
           <p>The Native Station Contract works with no protocol plugin and carries no external protocol semantics. It also owns bounded health, capacity, and graceful shutdown.</p>
         </div>
         <ol class="tier-stack">
-          <li class="tier"><h3>Reserve</h3><p>Reserve or renew one opaque Station Address.</p></li>
-          <li class="tier"><h3>Submit</h3><p>Submit one opaque Transport Unit under explicit expiry and idempotency.</p></li>
-          <li class="tier"><h3>Claim</h3><p>Claim a bounded, ordered batch under an expiring Delivery Claim.</p></li>
-          <li class="tier"><h3>Settle</h3><p>Settle claimed units with deterministic complete or release behavior.</p></li>
+          <li class="tier"><h3>Reserve</h3><p>Bind a mailbox to one opaque subject on first Reserve.</p></li>
+          <li class="tier"><h3>Submit</h3><p>Store one opaque packet routed by a 32-byte handle under capacity bounds.</p></li>
+          <li class="tier"><h3>Claim</h3><p>Read a bounded ordered batch of unsettled packets without a lease or TTL.</p></li>
+          <li class="tier"><h3>Settle</h3><p>Delete settled packets idempotently by sequence number.</p></li>
           <li class="parcel" aria-hidden="true"><b></b></li>
         </ol>
         <a class="more" href="/contract/">The Native Station Contract<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
@@ -103,31 +103,27 @@
 
       <section class="order" aria-labelledby="order-title">
         <div class="section-head">
-          <h2 id="order-title">Built from the ground up, in order.</h2>
-          <p>Later stages cannot repair or redefine unfinished native behavior, and a plugin is never a prerequisite for the stages before it.</p>
+          <h2 id="order-title">Layered by boundary.</h2>
+          <p>Each layer has one strict ownership boundary, and a protocol plugin is never a prerequisite for native communication.</p>
         </div>
         <ol class="floors">
           <li><h3>Station Core</h3><p>The protocol-neutral core and its native contract.</p></li>
-          <li><h3>Station Instance</h3><p>One standalone, durable, recoverable, packaged, observable Station.</p></li>
-          <li><h3>Station Cluster</h3><p>The same native contract across replaceable members.</p></li>
+          <li><h3>Station Instance</h3><p>One standalone, durable, recoverable, packaged single-node Station.</p></li>
           <li><h3>Extension contract</h3><p>A separately packaged boundary for external processes.</p></li>
           <li><h3>Protocol plugins</h3><p>Explicitly selected, independent, absent by default.</p></li>
         </ol>
-        <a class="more" href="/status/">Where each stage stands today<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a class="more" href="/status/">Current implementation status<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
       </section>
 
       <section class="plugins" aria-labelledby="plugins-title">
         <div class="plugins-inner">
           <div class="section-head">
             <h2 id="plugins-title">Protocols stay outside the tower.</h2>
-            <p>LicoArc, A2A, ACP, and MCP are optional external plugin plans, not Core features. Each plugin is its own process with its own listener, state, budget, and release. The Core never discovers, loads, embeds, or supervises one.</p>
+            <p>Protocol Compatibility Plugins are optional external processes, not Core features. Each plugin owns its own listener, state, budget, and lifecycle. The Core never discovers, loads, embeds, or supervises one.</p>
             <a class="more" href="/plugins/">How plugins attach<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
           </div>
           <ul class="lines">
-            <li><strong>LicoArc</strong><span>Quarantined candidate source</span></li>
-            <li><strong>A2A</strong><span>Deferred; not implemented</span></li>
-            <li><strong>ACP</strong><span>Deferred; not implemented</span></li>
-            <li><strong>MCP</strong><span>Deferred; not implemented</span></li>
+            <li><strong>Cordinary (<code>licoarc.mailbox.v1</code>)</strong><span>External compatibility plugin</span></li>
           </ul>
         </div>
       </section>
@@ -141,8 +137,8 @@
           <div class="ways">
             <article class="way">
               <h3>BadTower</h3>
-              <p>The native Station in Go: gRPC Station, health, and metrics from strict configuration.</p>
-              <pre><code>badtower --config /path/to/badtower.station.v1.json</code></pre>
+              <p>The native single-node Station in Go: Pebble-backed mailbox HTTP contract and <code>badtowerctl</code> from strict configuration.</p>
+              <pre><code>badtower --config /path/to/badtower.station.config.v1.json</code></pre>
               <a class="more" href="https://github.com/LicoLand/BadTower">LicoLand/BadTower<svg class="icon" aria-hidden="true"><use href="#go"/></svg></a>
             </article>
             <article class="way">
@@ -163,8 +159,8 @@ npm run station -- cloudflare-deploy --dir &lt;private-dir&gt;</code></pre>
       <div class="foot-inner">
         <a class="foot-home" href="https://lico.land/"><svg class="foot-star" aria-hidden="true"><use href="#star"/></svg>LicoLand</a>
         <nav class="foot-links" aria-label="LicoLand projects">
-          <a href="https://licoup.com/">LicoUp</a>
-          <a href="https://licoarc.com/">LicoArc</a>
+          <a href="https://lico.chat/">Lico</a>
+          <a href="https://cordinary.org/">Cordinary</a>
           <a href="/faq/">FAQ</a>
           <a href="/status/">Status</a>
         </nav>

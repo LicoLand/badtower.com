@@ -57,7 +57,7 @@
           <a href="#claim">Claim</a>
           <a href="#settle">Settle</a>
           <a href="#health-capacity-shutdown">Health, capacity, and shutdown</a>
-          <a href="#native-binding">The BadTower.js native HTTP binding</a>
+          <a href="#native-binding">The native HTTP mailbox binding</a>
           <a href="#failure-semantics">Failure semantics</a>
       </nav>
       <div>
@@ -65,24 +65,24 @@
           <h1>Four verbs and a capacity answer</h1>
           <p class="lede">The Native Station Contract is the versioned, protocol-neutral BadTower service contract: Reserve, Submit, Claim, Settle, health, capacity, and graceful shutdown. It is directly usable with no protocol plugin.</p>
 
-          <h2 id="reserve">Reserve — one opaque Station Address</h2>
-          <p>Reserve allocates or renews one opaque Station Address inside a Station Namespace: an opaque, bounded-lifetime destination token that is not an endpoint identity, agent address, or proof of ownership. The caller supplies a request identifier and a lifetime; identifiers must match the native ID patterns enforced by the contract.</p>
+          <h2 id="reserve">Reserve — bind a mailbox to one opaque subject</h2>
+          <p>The first successful Reserve binds a 16-byte opaque mailbox identifier permanently to one opaque subject. The admission credential's bind deadline (<code>notAfter</code>) caps only that first binding and does not expire an existing binding; once bound, the subject stays admitted until revocation.</p>
 
-          <h2 id="submit">Submit — opaque Transport Units under expiry and idempotency</h2>
-          <p>Submit stores one opaque Transport Unit for a Station Address under explicit expiry and idempotency. A Transport Unit is opaque bytes plus fixed native metadata for unit identity, destination, expiry, size, idempotency, and bounded carriage; the Core never interprets the bytes. In the Go implementation, submission writes the immutable payload and its mutable delivery metadata exactly once in one synchronous atomic batch.</p>
+          <h2 id="submit">Submit — opaque packets under capacity bounds</h2>
+          <p>Submit stores one opaque packet routed by a 32-byte delivery handle and assigns a monotonic sequence number. The Core never interprets the payload bytes. If the sender is revoked, the destination is unavailable, or the packet would exceed the mailbox capacity, the Station refuses the packet without evicting older stored packets.</p>
 
           <h2 id="claim">Claim — a bounded ordered batch</h2>
-          <p>Claim takes a bounded, ordered batch of eligible Transport Units under an expiring Delivery Claim. A Delivery Claim is time- and count-bounded and bound to a monotonic ownership epoch, so stale work cannot commit after transfer or restart. In BadTower.js the same idea is simpler: delivery is at-least-once with a 16-packet in-flight window, and claimed-but-unsettled packets replay in sequence order on the next claim — the caller passes its in-flight sequences as an exclude list.</p>
+          <p>Claim reads a bounded, ordered batch of unsettled packets in sequence order without a lease or TTL. Delivery is at-least-once: claimed-but-unsettled packets replay in sequence order on the next claim, and the caller passes its in-flight sequences as an exclude list.</p>
 
-          <h2 id="settle">Settle — complete or release</h2>
-          <p>Settle is an idempotent native instruction to complete or release currently claimed Transport Units, producing a deterministic Settlement Record. In BadTower.js, settle deletes the stored packets; revocation deletes everything and makes the mailbox unable to bind again.</p>
-          <aside class="note">The two implementations disagree on expiry: the Go contract submits units under explicit expiry and reclaims expired state incrementally, while BadTower.js stores undelivered packets permanently — a stored packet leaves only on the recipient's settle or on revocation.</aside>
+          <h2 id="settle">Settle — idempotent deletion and revocation</h2>
+          <p>Settle is an idempotent native instruction to delete stored packets by sequence number; repeating a sequence frees storage only once. Revocation deletes all stored packets for the mailbox and leaves a durable tombstone so the mailbox can never bind again.</p>
+          <aside class="note">Both BadTower (Go) and BadTower.js store undelivered packets without a TTL or lease: a stored packet leaves only on the recipient's settle or on operator revocation.</aside>
 
           <h2 id="health-capacity-shutdown">Health, capacity, and shutdown</h2>
-          <p>The contract also owns bounded health, capacity, and graceful-shutdown behavior. The Go Station answers standard <code>grpc.health.v1</code> probes and <code>GetCapacity</code>; readiness falls before drain, new Reserve/Submit/Claim calls stop during drain, and Settle remains available for a bounded window. BadTower.js exposes an unauthenticated <code>/healthz</code> liveness route and a <code>GET /v1/native/capacity</code> endpoint returning capacity and stored-byte counts.</p>
+          <p>The contract also covers bounded health, capacity, and graceful-shutdown behavior. Both implementations expose an unauthenticated <code>GET /healthz</code> liveness route and a <code>GET /v1/native/capacity</code> endpoint returning capacity and stored-byte counts, and the Go Station drains active HTTP work cleanly on shutdown.</p>
 
-          <h2 id="native-binding">The BadTower.js native HTTP binding</h2>
-          <p>BadTower.js serves the contract over HTTPS at fixed paths with a bearer admission credential:</p>
+          <h2 id="native-binding">The native HTTP mailbox binding</h2>
+          <p>Both BadTower (Go, over TCP+TLS or a mode-0600 Unix socket) and BadTower.js (Cloudflare Workers or local workerd) serve the native mailbox contract over HTTP at fixed paths with an offline-minted bearer admission credential:</p>
           <pre><code>Authorization: Bearer btm1.&lt;…&gt;
           POST /v1/native/reserve   — bind the mailbox to one opaque subject
           POST /v1/native/submit    — handle(32) ‖ packet, routes by the handle
@@ -91,10 +91,10 @@
           GET  /v1/native/capacity  — capacityBytes ‖ databaseBytes
           POST /v1/revoke           — offline-HMAC revocation, idempotent
           GET  /healthz             — unauthenticated liveness</code></pre>
-          <p>Bodies are <code>application/octet-stream</code>; no response carries error text. The Go binding is gRPC service <code>badtower.station.v1.Station</code> over TLS 1.3 with ALPN <code>h2</code>, or a mode-0600 Unix socket, with bearer credentials on every data-plane RPC.</p>
+          <p>Bodies are <code>application/octet-stream</code>; no response carries error text.</p>
 
           <h2 id="failure-semantics">Failure semantics</h2>
-          <p>The native candidate fails closed on invalid configuration, retired data roots, unknown store identity, authentication failure, malformed IDs, quota and capacity exhaustion, stale claim epochs, expired addresses and units, clock-unsafe conditions, and overload. Failures map to the closed <code>StationFailure</code> taxonomy and the gRPC status codes defined by the native contract; an unknown service or version returns <code>UNIMPLEMENTED</code>. In BadTower.js, submit outcomes are explicit: accepted, rejected, or transient, with a small fixed set of reason classes.</p>
+          <p>The Station fails closed on invalid configuration, unrecognized store identity, authentication failure, revoked senders or destinations, malformed fixed-width bodies, and mailbox capacity exhaustion. Submit outcomes are explicit: accepted, rejected, or transient, with a small fixed set of reason classes.</p>
         </article>
         <nav class="pager" aria-label="More documentation">
           <a href="/station/"><span>Previous</span><strong>Station</strong></a>
@@ -107,8 +107,8 @@
       <div class="foot-inner">
         <a class="foot-home" href="https://lico.land/"><svg class="foot-star" aria-hidden="true"><use href="#star"/></svg>LicoLand</a>
         <nav class="foot-links" aria-label="LicoLand projects">
-          <a href="https://licoup.com/">LicoUp</a>
-          <a href="https://licoarc.com/">LicoArc</a>
+          <a href="https://lico.chat/">Lico</a>
+          <a href="https://cordinary.org/">Cordinary</a>
           <a href="/faq/">FAQ</a>
           <a href="/status/">Status</a>
         </nav>
