@@ -76,10 +76,10 @@
           <p>The Native Station Contract works with no protocol plugin and carries no external protocol semantics. It also owns bounded health, capacity, and graceful shutdown.</p>
         </div>
         <ol class="tier-stack">
-          <li class="tier"><h3>Reserve</h3><p>Reserve or renew one opaque Station Address.</p></li>
-          <li class="tier"><h3>Submit</h3><p>Submit one opaque Transport Unit under explicit expiry and idempotency.</p></li>
-          <li class="tier"><h3>Claim</h3><p>Claim a bounded, ordered batch under an expiring Delivery Claim.</p></li>
-          <li class="tier"><h3>Settle</h3><p>Settle claimed units with deterministic complete or release behavior.</p></li>
+          <li class="tier"><h3>Reserve</h3><p>Bind a mailbox to one opaque subject on first Reserve.</p></li>
+          <li class="tier"><h3>Submit</h3><p>Store one opaque packet routed by a 32-byte handle under capacity bounds.</p></li>
+          <li class="tier"><h3>Claim</h3><p>Read a bounded ordered batch of unsettled packets without a lease or TTL.</p></li>
+          <li class="tier"><h3>Settle</h3><p>Delete settled packets idempotently by sequence number.</p></li>
           <li class="parcel" aria-hidden="true"><b></b></li>
         </ol>
         <a class="more" href="/contract/">The Native Station Contract<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
